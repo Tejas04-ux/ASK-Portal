@@ -1,19 +1,31 @@
 import Fastify from 'fastify';
 import cors from '@fastify/cors';
+import fastifyJwt from '@fastify/jwt';
+
 import { env } from './config/env.js';
 import { closeDatabasePool } from './db/pool.js';
 import { healthRoutes } from './routes/health.js';
+import { authRoutes } from './modules/auth/auth.routes.js';
 
 const app = Fastify({
   logger: true,
 });
 
+// CORS configuration
 await app.register(cors, {
   origin: env.corsOrigins,
   credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
+});
+
+// JWT authentication
+await app.register(fastifyJwt, {
+  secret: env.jwtSecret,
 });
 
 await app.register(healthRoutes);
+await app.register(authRoutes, { prefix: '/api/auth' });
 
 app.get('/', async () => ({
   name: 'ASK API',
