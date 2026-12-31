@@ -15,26 +15,64 @@ import { AuthService } from '../../services/auth.service';
         <p>Register for your ASK Portal account</p>
 
         <form (ngSubmit)="register()">
-          <label>Full Name</label>
-          <input
-            type="text"
-            name="fullName"
-            [(ngModel)]="fullName"
-            placeholder="Enter your full name"
-            maxlength="150"
-            required
-          />
 
-          <label>Email Address</label>
-          <input
-            type="email"
-            name="email"
-            [(ngModel)]="email"
-            placeholder="Enter your email"
-            required
-          />
+          <label>Full Name *</label>
+          <input type="text" name="fullName" [(ngModel)]="fullName"
+            maxlength="150" placeholder="Enter your full name" required />
 
-          <label>Password</label>
+          <label>University ID *</label>
+          <input type="text" name="universityId" [(ngModel)]="universityId"
+            maxlength="50" placeholder="Enter university ID" required />
+
+          <label>Enrollment Number *</label>
+          <input type="text" name="enrollmentNumber" [(ngModel)]="enrollmentNumber"
+            maxlength="50" placeholder="Enter enrollment number" required />
+
+          <label>Official Email Address *</label>
+          <input type="email" name="email" [(ngModel)]="email"
+            maxlength="255" placeholder="Enter official email" required />
+
+          <label>Program *</label>
+          <input type="text" name="program" [(ngModel)]="program"
+            maxlength="100" placeholder="e.g. BSc Computer Science" required />
+
+          <label>Admission Year *</label>
+          <input type="number" name="admissionYear" [(ngModel)]="admissionYear"
+            min="2000" max="2100" required />
+
+          <label>Graduation Year *</label>
+          <input type="number" name="graduationYear" [(ngModel)]="graduationYear"
+            min="2000" max="2105" required />
+
+          <label>Academic Year *</label>
+          <select name="academicYear" [(ngModel)]="academicYear" required>
+            <option [ngValue]="null" disabled>Select academic year</option>
+            <option [ngValue]="1">1st Year</option>
+            <option [ngValue]="2">2nd Year</option>
+            <option [ngValue]="3">3rd Year</option>
+            <option [ngValue]="4">4th Year</option>
+            <option [ngValue]="5">5th Year</option>
+            <option [ngValue]="6">6th Year</option>
+          </select>
+
+          <label>Semester *</label>
+          <select name="semester" [(ngModel)]="semester" required>
+            <option [ngValue]="null" disabled>Select semester</option>
+            <option [ngValue]="1">Semester 1</option>
+            <option [ngValue]="2">Semester 2</option>
+            <option [ngValue]="3">Semester 3</option>
+            <option [ngValue]="4">Semester 4</option>
+            <option [ngValue]="5">Semester 5</option>
+            <option [ngValue]="6">Semester 6</option>
+            <option [ngValue]="7">Semester 7</option>
+            <option [ngValue]="8">Semester 8</option>
+            <option [ngValue]="9">Semester 9</option>
+            <option [ngValue]="10">Semester 10</option>
+            <option [ngValue]="11">Semester 11</option>
+            <option [ngValue]="12">Semester 12</option>
+          </select>
+
+          <label>Password *</label>
           <div class="password-field">
             <input
               [type]="showPassword() ? 'text' : 'password'"
@@ -44,10 +82,7 @@ import { AuthService } from '../../services/auth.service';
               minlength="8"
               required
             />
-            <button
-              type="button"
-              (click)="showPassword.set(!showPassword())"
-            >
+            <button type="button" (click)="showPassword.set(!showPassword())">
               {{ showPassword() ? 'Hide' : 'Show' }}
             </button>
           </div>
@@ -80,8 +115,10 @@ import { AuthService } from '../../services/auth.service';
 
     .auth-card {
       width: 100%;
-      max-width: 420px;
+      max-width: 480px;
+      box-sizing: border-box;
       padding: 38px;
+      margin: 20px 0;
       border-radius: 18px;
       background: #fff;
       box-shadow: 0 20px 50px rgba(0,0,0,.25);
@@ -97,7 +134,7 @@ import { AuthService } from '../../services/auth.service';
       font-weight: 600;
     }
 
-    input {
+    input, select {
       width: 100%;
       box-sizing: border-box;
       padding: 13px;
@@ -105,9 +142,10 @@ import { AuthService } from '../../services/auth.service';
       border-radius: 8px;
       outline: none;
       font-size: 14px;
+      background: white;
     }
 
-    input:focus { border-color: #168b91; }
+    input:focus, select:focus { border-color: #168b91; }
 
     .password-field { position: relative; }
     .password-field input { padding-right: 65px; }
@@ -147,6 +185,14 @@ export class RegisterComponent {
   fullName = '';
   email = '';
   password = '';
+  universityId = '';
+  enrollmentNumber = '';
+  program = '';
+
+  admissionYear = 2025;
+  graduationYear = 2028;
+  academicYear: number | null = null;
+  semester: number | null = null;
 
   readonly loading = signal(false);
   readonly showPassword = signal(false);
@@ -155,7 +201,16 @@ export class RegisterComponent {
   register(): void {
     this.errorMessage.set('');
 
-    if (!this.fullName.trim() || !this.email.trim() || !this.password) {
+    if (
+      !this.fullName.trim() ||
+      !this.email.trim() ||
+      !this.password ||
+      !this.universityId.trim() ||
+      !this.enrollmentNumber.trim() ||
+      !this.program.trim() ||
+      this.academicYear === null ||
+      this.semester === null
+    ) {
       this.errorMessage.set('Please fill in all required fields.');
       return;
     }
@@ -165,12 +220,24 @@ export class RegisterComponent {
       return;
     }
 
+    if (this.graduationYear < this.admissionYear) {
+      this.errorMessage.set('Graduation year cannot be before admission year.');
+      return;
+    }
+
     this.loading.set(true);
 
     this.authService.register({
       fullName: this.fullName.trim(),
       email: this.email.trim(),
-      password: this.password
+      password: this.password,
+      universityId: this.universityId.trim(),
+      enrollmentNumber: this.enrollmentNumber.trim(),
+      program: this.program.trim(),
+      admissionYear: Number(this.admissionYear),
+      graduationYear: Number(this.graduationYear),
+      academicYear: Number(this.academicYear),
+      semester: Number(this.semester)
     }).subscribe({
       next: () => {
         this.loading.set(false);

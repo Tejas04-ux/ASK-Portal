@@ -1,7 +1,8 @@
 -- Student Authentication
 
 CREATE TABLE IF NOT EXISTS auth_users (
-    student_id TEXT PRIMARY KEY DEFAULT gen_random_uuid()::TEXT,
+    student_id BIGINT PRIMARY KEY
+        REFERENCES students(id) ON DELETE CASCADE,
     full_name VARCHAR(150) NOT NULL,
     email VARCHAR(255) NOT NULL UNIQUE,
     password_hash TEXT NOT NULL,

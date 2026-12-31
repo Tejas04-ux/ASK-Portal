@@ -5,6 +5,13 @@ interface RegisterBody {
   fullName: string;
   email: string;
   password: string;
+  universityId: string;
+  enrollmentNumber: string;
+  program: string;
+  admissionYear: number;
+  graduationYear: number;
+  academicYear: number;
+  semester: number;
 }
 
 interface LoginBody {

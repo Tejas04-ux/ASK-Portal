@@ -16,6 +16,19 @@ export interface AuthResponse {
   token: string;
 }
 
+export interface RegisterData {
+  fullName: string;
+  email: string;
+  password: string;
+  universityId: string;
+  enrollmentNumber: string;
+  program: string;
+  admissionYear: number;
+  graduationYear: number;
+  academicYear: number;
+  semester: number;
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -24,11 +37,7 @@ export class AuthService {
 
   private readonly apiUrl = `${environment.apiBaseUrl}/api/auth`;
 
-  register(data: {
-    fullName: string;
-    email: string;
-    password: string;
-  }): Observable<AuthResponse> {
+  register(data: RegisterData): Observable<AuthResponse> {
     return this.http
       .post<AuthResponse>(`${this.apiUrl}/register`, data)
       .pipe(tap(response => this.saveSession(response)));
